@@ -1,0 +1,72 @@
+@startuml
+
+entity "User" as User {
+  * user_id : UUID
+  --
+  full_name : string
+  email : string
+  phone : string
+  role : string
+  created_at : datetime
+}
+
+entity "Application" as Application {
+  * application_id : UUID
+  --
+  user_id : UUID
+  company_id : UUID
+  status : string
+  created_at : datetime
+  submitted_at : datetime
+  updated_at : datetime
+}
+
+entity "Company" as Company {
+  * company_id : UUID
+  --
+  name : string
+  inn : string
+  ogrn : string
+  legal_address : string
+}
+
+entity "Document" as Document {
+  * document_id : UUID
+  --
+  application_id : UUID
+  file_name : string
+  file_url : string
+  document_type : string
+  uploaded_at : datetime
+}
+
+entity "StatusHistory" as StatusHistory {
+  * status_history_id : UUID
+  --
+  application_id : UUID
+  old_status : string
+  new_status : string
+  changed_by : UUID
+  comment : text
+  changed_at : datetime
+}
+
+entity "Notification" as Notification {
+  * notification_id : UUID
+  --
+  user_id : UUID
+  application_id : UUID
+  type : string
+  text : text
+  is_read : boolean
+  created_at : datetime
+}
+
+User ||--o{ Application
+Company ||--o{ Application
+Application ||--o{ Document
+Application ||--o{ StatusHistory
+Application ||--o{ Notification
+User ||--o{ Notification
+
+@enduml

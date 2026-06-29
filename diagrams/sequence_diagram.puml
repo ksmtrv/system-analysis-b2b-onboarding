@@ -1,0 +1,36 @@
+@startuml
+
+actor "Бизнес-клиент" as Client
+participant "Frontend" as FE
+participant "Backend API" as BE
+database "Database" as DB
+participant "Notification Service" as NS
+actor "Менеджер" as Manager
+
+Client -> FE: Нажимает "Отправить на проверку"
+FE -> BE: POST /applications/{id}/submit
+BE -> DB: Получить заявку
+DB --> BE: Данные заявки
+
+BE -> BE: Проверить обязательные поля
+
+alt Данные заполнены корректно
+    BE -> DB: Обновить статус на Submitted
+    BE -> DB: Добавить запись в StatusHistory
+    BE -> NS: Создать уведомление
+    NS --> Client: Уведомление об отправке
+    BE --> FE: 200 OK
+    FE --> Client: Заявка отправлена на проверку
+else Есть ошибки
+    BE --> FE: 400 Bad Request
+    FE --> Client: Показать ошибки заполнения
+end
+
+Manager -> FE: Открывает список заявок
+FE -> BE: GET /applications?status=Submitted
+BE -> DB: Получить заявки
+DB --> BE: Список заявок
+BE --> FE: Список заявок
+FE --> Manager: Отображение заявок
+
+@enduml
